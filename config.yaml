@@ -1,0 +1,36 @@
+seed: 42
+
+paths:
+  train: data/train_test.csv
+  validation: data/validation.csv
+  template: data/validation_predictions_template.csv
+  december: data/december_chart_inputs.csv
+  out_dir: outputs
+  model_dir: models
+
+# Validation.csv covers 2025-11-01 .. 2025-12-31, i.e. strictly AFTER train_test.csv
+# (2025-01-01 .. 2025-10-31). We therefore validate chronologically.
+cv:
+  # expanding-window folds: train on everything before `start`, test on [start, end)
+  folds:
+    - {start: "2025-07-01", end: "2025-08-01"}
+    - {start: "2025-08-01", end: "2025-09-01"}
+    - {start: "2025-09-01", end: "2025-10-01"}
+    - {start: "2025-10-01", end: "2025-11-01"}
+  # final single holdout that mimics the real task (2-month-ahead forecast)
+  holdout: {start: "2025-09-01", end: "2025-11-01"}
+
+cleaning:
+  # accepted road-distance / great-circle ratio. Rows outside are treated as corrupted.
+  circuity_min: 1.10
+  circuity_max: 1.30
+
+lgbm:
+  n_estimators: 1200
+  learning_rate: 0.03
+  num_leaves: 31
+  min_child_samples: 40
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.8
+  reg_lambda: 1.0
