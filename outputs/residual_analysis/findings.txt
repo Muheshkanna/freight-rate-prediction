@@ -1,0 +1,21 @@
+Rows: 48,000. Core residual (|log res|<0.30): 98.59%; extreme: 677 (1.41%)
+Core residual: std=0.0213, MAD-based sigma=0.0199
+Extreme LOW  n=337: multiplier of expected rate  median=0.29  range 0.18-0.44
+Extreme HIGH n=340: multiplier of expected rate  median=3.33  range 2.27-5.33
+   high:low ratio = 1.01   (a gap in the multiplier distribution: nothing between 0.41 and 2.2?  rows with 0.45<mult<2.0: 0)
+
+[1] Predict 'is extreme' from all inputs (5-fold, LightGBM): AUC = 0.506  (0.5 = pure chance)
+[1b] Among extreme rows, predict HIGH vs LOW direction: AUC = 0.481
+[2] extreme-rate vs equipment: chi2 p-value = 0.443  (small p => concentrated; groups=3)
+[2] extreme-rate vs pickup: chi2 p-value = 0.760  (small p => concentrated; groups=64)
+[2] extreme-rate vs delivery: chi2 p-value = 0.051  (small p => concentrated; groups=64)
+[2] lanes with >=10 loads: 2254; max z-score of extreme count = 6.34; share |z|>3 = 1.686% (chance ~0.3%)
+[2] extreme-rate by month: {1: 0.0165, 2: 0.0131, 3: 0.0141, 4: 0.0137, 5: 0.0126, 6: 0.0132, 7: 0.0132, 8: 0.0143, 9: 0.0137, 10: 0.0165}
+[2] extreme-rate by distance band: {Interval(0, 150, closed='right'): 0.0201, Interval(150, 400, closed='right'): 0.0166, Interval(400, 800, closed='right'): 0.0142, Interval(800, 1500, closed='right'): 0.0141, Interval(1500, 4000, closed='right'): 0.0125}
+[2] extreme-rate by weight band: {Interval(0, 15000, closed='right'): 0.0194, Interval(15000, 30000, closed='right'): 0.0151, Interval(30000, 45000, closed='right'): 0.0131, Interval(45000, 50000, closed='right'): 0.014}
+[2] extreme-rate by quote_signal decile: {Interval(0.691, 1.851, closed='right'): 0.0139, Interval(1.851, 1.994, closed='right'): 0.0158, Interval(1.994, 2.118, closed='right'): 0.0133, Interval(2.118, 2.266, closed='right'): 0.013, Interval(2.266, 3.61, closed='right'): 0.0145}
+[3] load_id adjacency: P(extreme | previous extreme) = 0.0133 vs base 0.0141
+[4] low: corr(log mult, log distance)=-0.001, corr(log mult, quote_signal)=0.048
+[4] high: corr(log mult, log distance)=-0.024, corr(log mult, quote_signal)=-0.032
+
+Conclusion: see numbers above. If AUC~0.5 and no concentration, the extreme rows are random label corruption and the right strategy is to detect and exclude them when training, not to model them.
